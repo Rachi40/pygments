@@ -913,6 +913,8 @@ class CythonLexer(RegexLexer):
     mimetypes = ['text/x-cython', 'application/x-cython']
     version_added = '1.1'
 
+    _int_suffix = r'(?:[uU][lL]{0,2}|[lL]{1,2}[uU]?)?'
+
     tokens = {
         'root': [
             (r'\n', Whitespace),
@@ -923,6 +925,7 @@ class CythonLexer(RegexLexer):
             (r'[]{}:(),;[]', Punctuation),
             (r'\\\n', Whitespace),
             (r'\\', Text),
+            include('numbers'),
             (r'(in|is|and|or|not)\b', Operator.Word),
             (r'(<)([a-zA-Z0-9.?]+)(>)',
              bygroups(Punctuation, Keyword.Type, Punctuation)),
@@ -949,7 +952,6 @@ class CythonLexer(RegexLexer):
             ('[uU]?"', String, combined('stringescape', 'dqs')),
             ("[uU]?'", String, combined('stringescape', 'sqs')),
             include('name'),
-            include('numbers'),
         ],
         'keywords': [
             (words((
@@ -996,11 +998,16 @@ class CythonLexer(RegexLexer):
              Name.Exception),
         ],
         'numbers': [
-            (r'(\d+\.?\d*|\d*\.\d+)([eE][+-]?[0-9]+)?', Number.Float),
-            (r'0\d+', Number.Oct),
-            (r'0[xX][a-fA-F0-9]+', Number.Hex),
-            (r'\d+L', Number.Integer.Long),
-            (r'\d+', Number.Integer)
+            # source: Cython/Compiler/Lexicon.py
+            (r'(\d+(?:_\d+)*\.(?:\d+(?:_\d+)*)?|(?<!\.)\.\d+(?:_\d+)*)'
+             r'([eE][+-]?\d+(?:_\d+)*)?[jJ]?', Number.Float),
+            (r'\d+(?:_\d+)*[eE][+-]?\d+(?:_\d+)*[jJ]?', Number.Float),
+            # an integer can have the suffix of a C type
+            (r'0[oO](?:_?[0-7])+' + _int_suffix, Number.Oct),
+            (r'0[bB](?:_?[01])+' + _int_suffix, Number.Bin),
+            (r'0[xX](?:_?[a-fA-F0-9])+' + _int_suffix, Number.Hex),
+            (r'0[0-7]+' + _int_suffix + r'\b', Number.Oct),
+            (r'\d+(?:_\d+)*(?:[jJ]|' + _int_suffix + ')', Number.Integer),
         ],
         'backtick': [
             ('`.*?`', String.Backtick),

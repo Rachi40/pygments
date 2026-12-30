@@ -42,7 +42,7 @@ cdef packed struct DataStructure:
 '    '        Text
 'int'         Name.Builtin
 '['           Punctuation
-'4'           Literal.Number.Float
+'4'           Literal.Number.Integer
 ']'           Punctuation
 ' '           Text
 'data'        Name

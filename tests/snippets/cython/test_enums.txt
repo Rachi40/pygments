@@ -44,7 +44,7 @@ cdef enum CheeseState:
 ' '           Text
 '='           Operator
 ' '           Text
-'1'           Literal.Number.Float
+'1'           Literal.Number.Integer
 '\n'          Text.Whitespace
 
 '    '        Text
@@ -52,7 +52,7 @@ cdef enum CheeseState:
 ' '           Text
 '='           Operator
 ' '           Text
-'2'           Literal.Number.Float
+'2'           Literal.Number.Integer
 '\n'          Text.Whitespace
 
 '    '        Text
@@ -60,5 +60,5 @@ cdef enum CheeseState:
 ' '           Text
 '='           Operator
 ' '           Text
-'3'           Literal.Number.Float
+'3'           Literal.Number.Integer
 '\n'          Text.Whitespace
