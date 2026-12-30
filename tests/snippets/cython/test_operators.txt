@@ -1,0 +1,115 @@
+---input---
+@cython.boundscheck(False)
+def f():
+    @cache
+    def g():
+        nonlocal n
+        n @= a @ b@c
+        while (n := h(x[c:])) @d: pass
+cdef extern from "x.h":
+    cppclass A:
+        bint operator!()
+
+---tokens---
+'@cython'     Name.Decorator
+'.'           Operator
+'boundscheck' Name
+'('           Punctuation
+'False'       Keyword.Constant
+')'           Punctuation
+'\n'          Text.Whitespace
+
+'def'         Keyword
+' '           Text.Whitespace
+'f'           Name.Function
+'('           Punctuation
+')'           Punctuation
+':'           Punctuation
+'\n'          Text.Whitespace
+
+'    '        Text
+'@cache'      Name.Decorator
+'\n'          Text.Whitespace
+
+'    '        Text
+'def'         Keyword
+' '           Text.Whitespace
+'g'           Name.Function
+'('           Punctuation
+')'           Punctuation
+':'           Punctuation
+'\n'          Text.Whitespace
+
+'        '    Text
+'nonlocal'    Keyword
+' '           Text
+'n'           Name
+'\n'          Text.Whitespace
+
+'        '    Text
+'n'           Name
+' '           Text
+'@'           Operator
+'='           Operator
+' '           Text
+'a'           Name
+' '           Text
+'@'           Operator
+' '           Text
+'b'           Name
+'@'           Operator
+'c'           Name
+'\n'          Text.Whitespace
+
+'        '    Text
+'while'       Keyword
+' '           Text
+'('           Punctuation
+'n'           Name
+' '           Text
+':='          Operator
+' '           Text
+'h'           Name
+'('           Punctuation
+'x'           Name
+'['           Punctuation
+'c'           Name
+':'           Punctuation
+']'           Punctuation
+')'           Punctuation
+')'           Punctuation
+' '           Text
+'@'           Operator
+'d'           Name
+':'           Punctuation
+' '           Text
+'pass'        Keyword
+'\n'          Text.Whitespace
+
+'cdef'        Keyword
+' '           Text.Whitespace
+'extern'      Keyword.Reserved
+' '           Text
+'from'        Keyword
+' '           Text
+'"'           Literal.String
+'x.h'         Literal.String
+'"'           Literal.String
+':'           Punctuation
+'\n'          Text.Whitespace
+
+'    '        Text
+'cppclass'    Keyword
+' '           Text.Whitespace
+'A'           Name.Class
+':'           Punctuation
+'\n'          Text.Whitespace
+
+'        '    Text
+'bint'        Name.Builtin
+' '           Text
+'operator'    Name
+'!'           Operator
+'('           Punctuation
+')'           Punctuation
+'\n'          Text.Whitespace

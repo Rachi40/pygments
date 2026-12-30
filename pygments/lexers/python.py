@@ -915,18 +915,21 @@ class CythonLexer(RegexLexer):
 
     tokens = {
         'root': [
+            # an @ that is not at the start of a line is an operator
+            (r'^([^\S\n]*)(@\w+)', bygroups(Text, Name.Decorator)),
             (r'\n', Whitespace),
             (r'^([^\S\n]*)("""[\s\S]*?""")', bygroups(Whitespace, String.Doc)),
             (r"^([^\S\n]*)('''[\s\S]*?''')", bygroups(Whitespace, String.Doc)),
             (r'[^\S\n]+', Text),
             (r'#.*$', Comment),
+            (r':=', Operator),
             (r'[]{}:(),;[]', Punctuation),
             (r'\\\n', Whitespace),
             (r'\\', Text),
             (r'(in|is|and|or|not)\b', Operator.Word),
             (r'(<)([a-zA-Z0-9.?]+)(>)',
              bygroups(Punctuation, Keyword.Type, Punctuation)),
-            (r'!=|==|<<|>>|[-~+/*%=<>&^|.?]', Operator),
+            (r'!=|==|<<|>>|[-~+/*%=<>&^|.?@!]', Operator),
             (r'(from)(\d+)(<=)(\s+)(<)(\d+)(:)',
              bygroups(Keyword, Number.Integer, Operator, Whitespace, Operator,
                       Name, Punctuation)),
@@ -956,7 +959,8 @@ class CythonLexer(RegexLexer):
                 'assert', 'async', 'await', 'break', 'by', 'continue', 'ctypedef', 'del',
                 'elif', 'else', 'except', 'except?', 'exec', 'finally', 'for', 'fused', 'gil',
                 'global', 'if', 'include', 'lambda', 'namespace', 'new', 'noexcept','nogil',
-                'pass', 'print', 'raise', 'return', 'try', 'while', 'yield', 'as', 'with'),
+                'nonlocal', 'pass', 'print', 'raise', 'return', 'try', 'while', 'yield',
+                'as', 'with'),
              suffix=r'\b'),
              Keyword),
              (words(('True', 'False', 'None', 'NULL'), suffix=r'\b'), Keyword.Constant),
@@ -1006,7 +1010,6 @@ class CythonLexer(RegexLexer):
             ('`.*?`', String.Backtick),
         ],
         'name': [
-            (r'@\w+', Name.Decorator),
             (r'[a-zA-Z_]\w*', Name),
         ],
         'funcname': [
