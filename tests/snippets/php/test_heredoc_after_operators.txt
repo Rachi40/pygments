@@ -19,7 +19,9 @@ EOT];
 '='           Operator
 '<<<'         Literal.String
 'EOT'         Literal.String.Delimiter
-"\none's $b\n" Literal.String
+"\none's "    Literal.String
+'$b'          Literal.String.Interpol
+'\n'          Literal.String
 
 'EOT'         Literal.String.Delimiter
 ';'           Punctuation

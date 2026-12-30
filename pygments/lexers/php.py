@@ -188,9 +188,13 @@ class PhpLexer(RegexLexer):
         ],
         'php': [
             (r'\?>', Comment.Preproc, '#pop'),
-            # a heredoc without a terminator extends to the end of the text
-            heredoc_rule('<<<', r'[^\S\n]*', suffix='', name=_ident_nons,
+            # a heredoc without a terminator extends to the end of the text;
+            # a nowdoc, with single quotes, has no variables and escapes
+            heredoc_rule("<<<(?=')", r'[^\S\n]*', suffix='', name=_ident_nons,
                          end=r'(?!\w|[^\x00-\x7f])', space=''),
+            heredoc_rule('<<<', r'[^\S\n]*', suffix='', name=_ident_nons,
+                         end=r'(?!\w|[^\x00-\x7f])', space='',
+                         body_action=using(this, state='heredoc')),
             (r'\s+', Text),
             (r'#\[', Punctuation, 'attribute'),
             # a closing tag ends the comment as well
@@ -242,7 +246,7 @@ class PhpLexer(RegexLexer):
             (r'0b[01]+(?:_[01]+)*', Number.Bin),
             (r'\d+(?:_\d+)*', Number.Integer),
             (r"'([^'\\]*(?:\\.[^'\\]*)*)'", String.Single),
-            (r'`([^`\\]*(?:\\.[^`\\]*)*)`', String.Backtick),
+            (r'`', String.Backtick, 'backtick'),
             (r'"', String.Double, 'string'),
         ],
         'variablevariable': [
@@ -276,19 +280,53 @@ class PhpLexer(RegexLexer):
         'string': [
             (r'"', String.Double, '#pop'),
             (r'[^{$"\\]+', String.Double),
-            (r'\\([nrtvef"$\\]|[0-7]{1,3}|x[0-9a-f]{1,2}|u\{[0-9a-f]+\})',
+            (r'\\"', String.Escape),
+            include('interpolation'),
+            (r'\\\{|[${\\]', String.Double)
+        ],
+        'backtick': [
+            (r'`', String.Backtick, '#pop'),
+            (r'[^{$`\\]+', String.Backtick),
+            (r'\\`', String.Escape),
+            include('interpolation'),
+            (r'\\\{|[${\\]', String.Backtick)
+        ],
+        'heredoc': [
+            (r'[^{$\\]+', String),
+            include('interpolation'),
+            (r'\\\{|[${\\]', String)
+        ],
+        # the escapes and variables in all strings but the single-quoted ones
+        'interpolation': [
+            (r'\\([nrtvef$\\]|[0-7]{1,3}|x[0-9a-f]{1,2}|u\{[0-9a-f]+\})',
              String.Escape),
-            (r'\$' + _ident_nons + r'(\[\S+?\]|->' + _ident_nons + ')?',
+            (r'\$' + _ident_nons + r'(\[\S[^\s\]$]*\]|\??->' + _ident_nons + ')?',
              String.Interpol),
-            (r'(\{\$\{)(.*?)(\}\})',
-             bygroups(String.Interpol, using(this, _startinline=True),
-                      String.Interpol)),
-            (r'(\{)(\$.*?)(\})',
-             bygroups(String.Interpol, using(this, _startinline=True),
-                      String.Interpol)),
-            (r'(\$\{)(\S+)(\})',
+            (r'\{\$\{', String.Interpol, 'interpolatedname'),
+            (r'\{(?=\$+' + _ident_nons + ')', String.Interpol, 'interpolated'),
+            (r'(\$\{)((?:[^\s$}]|\$(?!\{))+)(\})',
              bygroups(String.Interpol, Name.Variable, String.Interpol)),
-            (r'[${\\]', String.Double)
+        ],
+        # ``{$...}`` in a string
+        'interpolated': [
+            (r'\}', String.Interpol, '#pop'),
+            include('interpolatedcode'),
+        ],
+        # ``{${...}...}`` in a string
+        'interpolatedname': [
+            (r'\}\}', String.Interpol, '#pop'),
+            (r'\}', String.Interpol, ('#pop', 'interpolated')),
+            include('interpolatedcode'),
+        ],
+        'interpolatedcode': [
+            # leave the closing brace to the state
+            (r'\{', Punctuation, 'braces'),
+            (r'[\[\]();,]+', Punctuation),
+            include('php'),
+        ],
+        'braces': [
+            (r'\}', Punctuation, '#pop'),
+            include('interpolatedcode'),
         ],
         'attribute': [
             (r'\]', Punctuation, '#pop'),
@@ -309,10 +347,6 @@ class PhpLexer(RegexLexer):
             options, 'disabledmodules', ['unknown'])
         self.startinline = get_bool_opt(options, 'startinline', False)
 
-        # private option argument for the lexer itself
-        if '_startinline' in options:
-            self.startinline = options.pop('_startinline')
-
         # collect activated functions in a set
         self._functions = set()
         if self.funcnamehighlighting:
@@ -322,9 +356,10 @@ class PhpLexer(RegexLexer):
                     self._functions.update(value)
         RegexLexer.__init__(self, **options)
 
-    def get_tokens_unprocessed(self, text):
-        stack = ['root']
-        if self.startinline:
+    def get_tokens_unprocessed(self, text, stack=('root',)):
+        # the bodies of heredocs start in their own state
+        stack = list(stack)
+        if self.startinline and stack == ['root']:
             stack.append('php')
         for index, token, value in \
                 RegexLexer.get_tokens_unprocessed(self, text, stack):

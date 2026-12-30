@@ -1,0 +1,184 @@
+---input---
+<?php
+$a = <<<EOT
+    Hi $user->name, "$x[0]" {$o->f('y', [1])} ${a}/${b} $o?->p
+    \$5 \" \u{41} {x} $5
+    EOT . <<<"SQL"
+SELECT {$t["id"]}
+SQL;
+$b = <<<'EOT'
+$raw {$x} \n
+EOT;
+$c = `ls $dir \`a\` "{$x['b']}"` . "$o?->p";
+$d = "{$a["{$b}"]} {${$c}['}']} {$f(fn() => match(1) {1 => 2})} \{$x} {$ }";
+
+---tokens---
+'<?php'       Comment.Preproc
+'\n'          Text
+
+'$a'          Name.Variable
+' '           Text
+'='           Operator
+' '           Text
+'<<<'         Literal.String
+'EOT'         Literal.String.Delimiter
+'\n    Hi '   Literal.String
+'$user->name' Literal.String.Interpol
+', "'         Literal.String
+'$x[0]'       Literal.String.Interpol
+'" '          Literal.String
+'{'           Literal.String.Interpol
+'$o'          Name.Variable
+'->'          Operator
+'f'           Name.Attribute
+'('           Punctuation
+"'y'"         Literal.String.Single
+','           Punctuation
+' '           Text
+'['           Punctuation
+'1'           Literal.Number.Integer
+'])'          Punctuation
+'}'           Literal.String.Interpol
+' '           Literal.String
+'${'          Literal.String.Interpol
+'a'           Name.Variable
+'}'           Literal.String.Interpol
+'/'           Literal.String
+'${'          Literal.String.Interpol
+'b'           Name.Variable
+'}'           Literal.String.Interpol
+' '           Literal.String
+'$o?->p'      Literal.String.Interpol
+'\n    '      Literal.String
+'\\$'         Literal.String.Escape
+'5 '          Literal.String
+'\\'          Literal.String
+'" '          Literal.String
+'\\u{41}'     Literal.String.Escape
+' '           Literal.String
+'{'           Literal.String
+'x} '         Literal.String
+'$'           Literal.String
+'5\n    '     Literal.String
+'EOT'         Literal.String.Delimiter
+' '           Text
+'.'           Operator
+' '           Text
+'<<<'         Literal.String
+'"'           Literal.String
+'SQL'         Literal.String.Delimiter
+'"'           Literal.String
+'\nSELECT '   Literal.String
+'{'           Literal.String.Interpol
+'$t'          Name.Variable
+'['           Punctuation
+'"'           Literal.String.Double
+'id'          Literal.String.Double
+'"'           Literal.String.Double
+']'           Punctuation
+'}'           Literal.String.Interpol
+'\n'          Literal.String
+
+'SQL'         Literal.String.Delimiter
+';'           Punctuation
+'\n'          Text
+
+'$b'          Name.Variable
+' '           Text
+'='           Operator
+' '           Text
+'<<<'         Literal.String
+"'"           Literal.String
+'EOT'         Literal.String.Delimiter
+"'"           Literal.String
+'\n$raw {$x} \\n\n' Literal.String
+
+'EOT'         Literal.String.Delimiter
+';'           Punctuation
+'\n'          Text
+
+'$c'          Name.Variable
+' '           Text
+'='           Operator
+' '           Text
+'`'           Literal.String.Backtick
+'ls '         Literal.String.Backtick
+'$dir'        Literal.String.Interpol
+' '           Literal.String.Backtick
+'\\`'         Literal.String.Escape
+'a'           Literal.String.Backtick
+'\\`'         Literal.String.Escape
+' "'          Literal.String.Backtick
+'{'           Literal.String.Interpol
+'$x'          Name.Variable
+'['           Punctuation
+"'b'"         Literal.String.Single
+']'           Punctuation
+'}'           Literal.String.Interpol
+'"'           Literal.String.Backtick
+'`'           Literal.String.Backtick
+' '           Text
+'.'           Operator
+' '           Text
+'"'           Literal.String.Double
+'$o?->p'      Literal.String.Interpol
+'"'           Literal.String.Double
+';'           Punctuation
+'\n'          Text
+
+'$d'          Name.Variable
+' '           Text
+'='           Operator
+' '           Text
+'"'           Literal.String.Double
+'{'           Literal.String.Interpol
+'$a'          Name.Variable
+'['           Punctuation
+'"'           Literal.String.Double
+'{'           Literal.String.Interpol
+'$b'          Name.Variable
+'}'           Literal.String.Interpol
+'"'           Literal.String.Double
+']'           Punctuation
+'}'           Literal.String.Interpol
+' '           Literal.String.Double
+'{${'         Literal.String.Interpol
+'$c'          Name.Variable
+'}'           Literal.String.Interpol
+'['           Punctuation
+"'}'"         Literal.String.Single
+']'           Punctuation
+'}'           Literal.String.Interpol
+' '           Literal.String.Double
+'{'           Literal.String.Interpol
+'$f'          Name.Variable
+'('           Punctuation
+'fn'          Keyword
+'()'          Punctuation
+' '           Text
+'=>'          Operator
+' '           Text
+'match'       Keyword
+'('           Punctuation
+'1'           Literal.Number.Integer
+')'           Punctuation
+' '           Text
+'{'           Punctuation
+'1'           Literal.Number.Integer
+' '           Text
+'=>'          Operator
+' '           Text
+'2'           Literal.Number.Integer
+'}'           Punctuation
+')'           Punctuation
+'}'           Literal.String.Interpol
+' '           Literal.String.Double
+'\\{'         Literal.String.Double
+'$x'          Literal.String.Interpol
+'} '          Literal.String.Double
+'{'           Literal.String.Double
+'$'           Literal.String.Double
+' }'          Literal.String.Double
+'"'           Literal.String.Double
+';'           Punctuation
+'\n'          Text

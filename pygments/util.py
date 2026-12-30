@@ -462,7 +462,7 @@ def escape_option(string, raw=False) -> str:
 
 
 def heredoc_rule(start=r'<<', indent='', suffix=r'[^\n]*', suffix_action=String,
-                 name=r'\w+', end=r'$', space=r'[^\S\n]*'):
+                 name=r'\w+', end=r'$', space=r'[^\S\n]*', body_action=String):
     r"""
     Return the rule, a regex and its action, for a here-document, from its
     delimiter to the line that ends it, or to the end of the text if there is
@@ -472,8 +472,8 @@ def heredoc_rule(start=r'<<', indent='', suffix=r'[^\n]*', suffix_action=String,
     terminating line, as ``\t*`` for ``<<-``, `suffix` the part of the first
     line after the delimiter up to its end, which is lexed by `suffix_action`,
     `name` the name of the delimiter, `end` what must follow the name on the
-    terminating line, and `space` what may be between the operator and the
-    delimiter.
+    terminating line, `space` what may be between the operator and the
+    delimiter, and `body_action` lexes the lines between the two.
 
     The name of the delimiter and the name on the terminating line are
     `String.Delimiter`, and the rest is `String`.  The regex has the groups
@@ -501,4 +501,4 @@ def heredoc_rule(start=r'<<', indent='', suffix=r'[^\n]*', suffix_action=String,
              rf'((?:\n(?!{indent}\4{end})[^\n]*)*(?:\n{indent}(?=\4{end}))?)'
              rf'(?:(\4){end})?')
     return (regex, bygroups(String, String, String.Delimiter, None, String,
-                            suffix_action, String, String.Delimiter))
+                            suffix_action, body_action, String.Delimiter))
