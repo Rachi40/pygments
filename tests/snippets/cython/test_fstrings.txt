@@ -1,0 +1,99 @@
+---input---
+f"{x!r:>{w}} {{y}} {d["k"]=} {self.n:.2f}\n"
+rf'\d{ {a: b}[a] }' t"{(lambda: a != b)()}"
+f'''line
+{
+    x  # comment
+}'''
+
+---tokens---
+'f'           Literal.String.Affix
+'"'           Literal.String
+'{'           Literal.String.Interpol
+'x'           Name
+'!r:'         Literal.String.Interpol
+'>'           Literal.String
+'{'           Literal.String.Interpol
+'w'           Name
+'}'           Literal.String.Interpol
+'}'           Literal.String.Interpol
+' '           Literal.String
+'{{'          Literal.String.Escape
+'y'           Literal.String
+'}}'          Literal.String.Escape
+' '           Literal.String
+'{'           Literal.String.Interpol
+'d'           Name
+'['           Punctuation
+'"'           Literal.String
+'k'           Literal.String
+'"'           Literal.String
+']'           Punctuation
+'=}'          Literal.String.Interpol
+' '           Literal.String
+'{'           Literal.String.Interpol
+'self'        Name.Builtin.Pseudo
+'.'           Operator
+'n'           Name
+':'           Literal.String.Interpol
+'.2f'         Literal.String
+'}'           Literal.String.Interpol
+'\\n'         Literal.String.Escape
+'"'           Literal.String
+'\n'          Text.Whitespace
+
+'rf'          Literal.String.Affix
+"'"           Literal.String
+'\\'          Literal.String
+'d'           Literal.String
+'{'           Literal.String.Interpol
+' '           Text
+'{'           Punctuation
+'a'           Name
+':'           Punctuation
+' '           Text
+'b'           Name
+'}'           Punctuation
+'['           Punctuation
+'a'           Name
+']'           Punctuation
+' '           Text
+'}'           Literal.String.Interpol
+"'"           Literal.String
+' '           Text
+'t'           Literal.String.Affix
+'"'           Literal.String
+'{'           Literal.String.Interpol
+'('           Punctuation
+'lambda'      Keyword
+':'           Punctuation
+' '           Text
+'a'           Name
+' '           Text
+'!='          Operator
+' '           Text
+'b'           Name
+')'           Punctuation
+'('           Punctuation
+')'           Punctuation
+'}'           Literal.String.Interpol
+'"'           Literal.String
+'\n'          Text.Whitespace
+
+'f'           Literal.String.Affix
+"'''"         Literal.String
+'line'        Literal.String
+'\n'          Literal.String
+
+'{'           Literal.String.Interpol
+'\n'          Text.Whitespace
+
+'    '        Text
+'x'           Name
+'  '          Text
+'# comment'   Comment
+'\n'          Text.Whitespace
+
+'}'           Literal.String.Interpol
+"'''"         Literal.String
+'\n'          Text.Whitespace

@@ -1,0 +1,58 @@
+---input---
+b"x\x00" c'a' c"y\n" u'z' R'\d' rb'\n' bR"""q"""
+def f():
+    r"""A \docstring"""
+
+---tokens---
+'b'           Literal.String.Affix
+'"'           Literal.String
+'x'           Literal.String
+'\\x00'       Literal.String.Escape
+'"'           Literal.String
+' '           Text
+'c'           Literal.String.Affix
+"'"           Literal.String
+'a'           Literal.String
+"'"           Literal.String
+' '           Text
+'c'           Literal.String.Affix
+'"'           Literal.String
+'y'           Literal.String
+'\\n'         Literal.String.Escape
+'"'           Literal.String
+' '           Text
+'u'           Literal.String.Affix
+"'"           Literal.String
+'z'           Literal.String
+"'"           Literal.String
+' '           Text
+'R'           Literal.String.Affix
+"'"           Literal.String
+'\\'          Literal.String
+'d'           Literal.String
+"'"           Literal.String
+' '           Text
+'rb'          Literal.String.Affix
+"'"           Literal.String
+'\\'          Literal.String
+'n'           Literal.String
+"'"           Literal.String
+' '           Text
+'bR'          Literal.String.Affix
+'"""'         Literal.String
+'q'           Literal.String
+'"""'         Literal.String
+'\n'          Text.Whitespace
+
+'def'         Keyword
+' '           Text.Whitespace
+'f'           Name.Function
+'('           Punctuation
+')'           Punctuation
+':'           Punctuation
+'\n'          Text.Whitespace
+
+'    '        Text.Whitespace
+'r'           Literal.String.Affix
+'"""A \\docstring"""' Literal.String.Doc
+'\n'          Text.Whitespace

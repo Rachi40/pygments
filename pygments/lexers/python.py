@@ -916,8 +916,10 @@ class CythonLexer(RegexLexer):
     tokens = {
         'root': [
             (r'\n', Whitespace),
-            (r'^([^\S\n]*)("""[\s\S]*?""")', bygroups(Whitespace, String.Doc)),
-            (r"^([^\S\n]*)('''[\s\S]*?''')", bygroups(Whitespace, String.Doc)),
+            (r'^([^\S\n]*)([rRuUbB]{,2})("""[\s\S]*?""")',
+             bygroups(Whitespace, String.Affix, String.Doc)),
+            (r"^([^\S\n]*)([rRuUbB]{,2})('''[\s\S]*?''')",
+             bygroups(Whitespace, String.Affix, String.Doc)),
             (r'[^\S\n]+', Text),
             (r'#.*$', Comment),
             (r'[]{}:(),;[]', Punctuation),
@@ -940,14 +942,42 @@ class CythonLexer(RegexLexer):
             (r'(c?import)(\s+)', bygroups(Keyword, Whitespace), 'import'),
             include('builtins'),
             include('backtick'),
-            ('(?:[rR]|[uU][rR]|[rR][uU])"""', String, 'tdqs'),
-            ("(?:[rR]|[uU][rR]|[rR][uU])'''", String, 'tsqs'),
-            ('(?:[rR]|[uU][rR]|[rR][uU])"', String, 'dqs'),
-            ("(?:[rR]|[uU][rR]|[rR][uU])'", String, 'sqs'),
-            ('[uU]?"""', String, combined('stringescape', 'tdqs')),
-            ("[uU]?'''", String, combined('stringescape', 'tsqs')),
-            ('[uU]?"', String, combined('stringescape', 'dqs')),
-            ("[uU]?'", String, combined('stringescape', 'sqs')),
+            # raw f-strings and t-strings
+            ('(?i)(r[ft]|[ft]r)(""")', bygroups(String.Affix, String),
+             combined('rfstringescape', 'tdqf')),
+            ("(?i)(r[ft]|[ft]r)(''')", bygroups(String.Affix, String),
+             combined('rfstringescape', 'tsqf')),
+            ('(?i)(r[ft]|[ft]r)(")', bygroups(String.Affix, String),
+             combined('rfstringescape', 'dqf')),
+            ("(?i)(r[ft]|[ft]r)(')", bygroups(String.Affix, String),
+             combined('rfstringescape', 'sqf')),
+            # non-raw f-strings and t-strings
+            ('([fFtT])(""")', bygroups(String.Affix, String),
+             combined('fstringescape', 'tdqf')),
+            ("([fFtT])(''')", bygroups(String.Affix, String),
+             combined('fstringescape', 'tsqf')),
+            ('([fFtT])(")', bygroups(String.Affix, String),
+             combined('fstringescape', 'dqf')),
+            ("([fFtT])(')", bygroups(String.Affix, String),
+             combined('fstringescape', 'sqf')),
+            # raw strings and bytes
+            ('(?i)(r[bu]?|[bu]r)(""")', bygroups(String.Affix, String),
+             'tdqs'),
+            ("(?i)(r[bu]?|[bu]r)(''')", bygroups(String.Affix, String),
+             'tsqs'),
+            ('(?i)(r[bu]?|[bu]r)(")', bygroups(String.Affix, String),
+             'dqs'),
+            ("(?i)(r[bu]?|[bu]r)(')", bygroups(String.Affix, String),
+             'sqs'),
+            # strings, bytes, and C strings and characters
+            ('([uUbBcC]?)(""")', bygroups(String.Affix, String),
+             combined('stringescape', 'tdqs')),
+            ("([uUbBcC]?)(''')", bygroups(String.Affix, String),
+             combined('stringescape', 'tsqs')),
+            ('([uUbBcC]?)(")', bygroups(String.Affix, String),
+             combined('stringescape', 'dqs')),
+            ("([uUbBcC]?)(')", bygroups(String.Affix, String),
+             combined('stringescape', 'sqs')),
             include('name'),
             include('numbers'),
         ],
@@ -1041,6 +1071,25 @@ class CythonLexer(RegexLexer):
             # ``cdef foo from "header"``, or ``for foo from 0 < i < 10``
             default('#pop'),
         ],
+        'expr-inside-fstring': [
+            (r'[{([]', Punctuation, 'expr-inside-fstring-inner'),
+            # the end of the expression, or the start of the format specifier
+            (r'(=\s*)?(![sra]\s*)?\}', String.Interpol, '#pop'),
+            (r'(=\s*)?(![sra]\s*)?:', String.Interpol, '#pop'),
+            include('root'),
+        ],
+        'expr-inside-fstring-inner': [
+            (r'[{([]', Punctuation, 'expr-inside-fstring-inner'),
+            (r'[])}]', Punctuation, '#pop'),
+            include('root'),
+        ],
+        'rfstringescape': [
+            (r'\{\{|\}\}', String.Escape),
+        ],
+        'fstringescape': [
+            include('rfstringescape'),
+            include('stringescape'),
+        ],
         'stringescape': [
             (r'\\([\\abfnrtv"\']|\n|N\{.*?\}|u[a-fA-F0-9]{4}|'
              r'U[a-fA-F0-9]{8}|x[a-fA-F0-9]{2}|[0-7]{1,3})', String.Escape)
@@ -1053,6 +1102,15 @@ class CythonLexer(RegexLexer):
             (r'[\'"\\]', String),
             # unhandled string formatting sign
             (r'%', String)
+            # newlines are an error (use "nl" state)
+        ],
+        'fstrings': [
+            # this is also the end of a format specifier
+            (r'\}', String.Interpol),
+            (r'\{', String.Interpol, 'expr-inside-fstring'),
+            (r'[^\\\'"{}\n]+', String),
+            # quotes and backslashes must be parsed one at a time
+            (r'[\'"\\]', String),
             # newlines are an error (use "nl" state)
         ],
         'nl': [
@@ -1077,6 +1135,26 @@ class CythonLexer(RegexLexer):
             (r"'''", String, '#pop'),
             include('strings'),
             include('nl')
+        ],
+        'dqf': [
+            (r'"', String, '#pop'),
+            (r'\\\\|\\"|\\\n', String.Escape),  # included here again for raw strings
+            include('fstrings'),
+        ],
+        'sqf': [
+            (r"'", String, '#pop'),
+            (r"\\\\|\\'|\\\n", String.Escape),  # included here again for raw strings
+            include('fstrings'),
+        ],
+        'tdqf': [
+            (r'"""', String, '#pop'),
+            include('fstrings'),
+            include('nl'),
+        ],
+        'tsqf': [
+            (r"'''", String, '#pop'),
+            include('fstrings'),
+            include('nl'),
         ],
     }
 
